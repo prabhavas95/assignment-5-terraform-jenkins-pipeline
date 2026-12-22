@@ -31,8 +31,10 @@ pipeline {
                 dir('terraform') {
                     script {
                         if (params.ACTION == 'plan') {
-                            bat 'terraform plan'
-                        } else if (params.ACTION == 'apply') {
+    withCredentials([string(credentialsId: 'azure-subscription-id', variable: 'AZURE_SUBSCRIPTION_ID')]) {
+        bat 'terraform plan -var="subscription_id=%AZURE_SUBSCRIPTION_ID%"'
+    }
+} else if (params.ACTION == 'apply') {
                             input message: 'Approve Terraform Apply?'
                             bat 'terraform apply -auto-approve'
                         } else if (params.ACTION == 'destroy') {
