@@ -30,18 +30,22 @@ pipeline {
             steps {
                 dir('terraform') {
                     script {
-                        if (params.ACTION == 'plan') {
-    withCredentials([string(credentialsId: 'azure-subscription-id', variable: 'AZURE_SUBSCRIPTION_ID')]) {
-        bat 'terraform plan -var="subscription_id=%AZURE_SUBSCRIPTION_ID%"'
+                       withCredentials([
+    string(credentialsId: 'azure-subscription-id', variable: 'ARM_SUBSCRIPTION_ID'),
+    string(credentialsId: 'azure-client-id', variable: 'ARM_CLIENT_ID'),
+    string(credentialsId: 'azure-client-secret', variable: 'ARM_CLIENT_SECRET'),
+    string(credentialsId: 'azure-tenant-id', variable: 'ARM_TENANT_ID')
+]) {
+    if (params.ACTION == 'plan') {
+       bat 'terraform plan -var="subscription_id=%ARM_SUBSCRIPTION_ID%"'
+    } else if (params.ACTION == 'apply') {
+        input message: 'Approve Terraform Apply?'
+        bat 'terraform apply -auto-approve -var="subscription_id=%ARM_SUBSCRIPTION_ID%"'
+    } else if (params.ACTION == 'destroy') {
+        input message: 'Approve Terraform Destroy?'
+       bat 'terraform destroy -auto-approve -var="subscription_id=%ARM_SUBSCRIPTION_ID%"'
     }
-} else if (params.ACTION == 'apply') {
-                            input message: 'Approve Terraform Apply?'
-                            bat 'terraform apply -auto-approve'
-                        } else if (params.ACTION == 'destroy') {
-                            input message: 'Approve Terraform Destroy?'
-                            bat 'terraform destroy -auto-approve'
-                        }
-                    }
+}
                 }
             }
         }
