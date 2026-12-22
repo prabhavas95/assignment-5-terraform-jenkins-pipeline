@@ -54,4 +54,15 @@ pipeline {
             }
         }
     }
+    post {
+        success {
+            echo 'Pipeline completed successfully.'
+        }
+        failure {
+            echo 'Pipeline failed. Check console output.'
+        }
+        always {
+            echo 'Pipeline execution finished.'
+        }
+    }
 }
